@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: d198900c4afdada4797461061ef2bfee
+guid: 1e0d3f5da0c03bb4b921709630c34856
 TextScriptImporter:
   externalObjects: {}
   userData: 
@@ -7,8 +7,8 @@ TextScriptImporter:
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 411542
-  packageName: Noah Warrior 2D Animated Spine Character
+  productId: 411556
+  packageName: Travis 2D Animated Spine Character
   packageVersion: 1.0.0.1
-  assetPath: Assets/Gamelauncher Studio/Read Me.txt
-  uploadId: 1006000
+  assetPath: Assets/05_Plugin/Gamelauncher Studio/Read Me.txt
+  uploadId: 1005984

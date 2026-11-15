@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 7f7b65d8c7797234aa57d5426df2cded
+guid: 449c4d109b26f9a4fa1a45f482c7b826
 DefaultImporter:
   externalObjects: {}
   userData: 
@@ -7,8 +7,8 @@ DefaultImporter:
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 411542
-  packageName: Noah Warrior 2D Animated Spine Character
+  productId: 411556
+  packageName: Travis 2D Animated Spine Character
   packageVersion: 1.0.0.1
-  assetPath: Assets/Gamelauncher Studio/Scene.unity
-  uploadId: 1006000
+  assetPath: Assets/05_Plugin/Gamelauncher Studio/Scene.unity
+  uploadId: 1005984

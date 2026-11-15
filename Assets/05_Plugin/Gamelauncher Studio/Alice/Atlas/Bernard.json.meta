@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 4f5e0ce1ca167dc448a522b9ef651c54
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 411556
+  packageName: Travis 2D Animated Spine Character
+  packageVersion: 1.0.0.1
+  assetPath: Assets/05_Plugin/Gamelauncher Studio/Alice/Atlas/Bernard.json
+  uploadId: 1005984
