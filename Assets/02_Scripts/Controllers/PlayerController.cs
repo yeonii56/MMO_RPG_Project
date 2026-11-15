@@ -18,7 +18,7 @@ public class PlayerController : CharaController
 
     private void LateUpdate()
     {
-        Camera.main.transform.position = new Vector3(transform.position.x, transform.position.y, -10f);
+        Camera.main.transform.position = new Vector3(transform.position.x + 0.5f, transform.position.y + 0.5f, -10f);
     }
 
     protected override void UpdateController()
@@ -137,7 +137,7 @@ public class PlayerController : CharaController
         }
 
         // 시간 대기
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(1f);
         State = CharaState.Idle;
         _coroutine = null;
     }

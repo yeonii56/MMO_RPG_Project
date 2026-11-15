@@ -127,13 +127,15 @@ public class CharaController : MonoBehaviour
             case CharaState.Move:
                 _anim.Play("Run");
 
+                float x = Mathf.Abs(_trans.localScale.x);
+
                 if (Dir == MoveDir.Right)
                 {
-                    _trans.localScale = new Vector3(-1f, 1f, 1f);
+                    _trans.localScale = new Vector3(x, _trans.localScale.y, _trans.localScale.z);
                 }
                 else if (Dir == MoveDir.Left)
                 {
-                    _trans.localScale = new Vector3(1f, 1f, 1f);
+                    _trans.localScale = new Vector3(-x, _trans.localScale.y, _trans.localScale.z);
                 }
                 break;
             case CharaState.Attack:

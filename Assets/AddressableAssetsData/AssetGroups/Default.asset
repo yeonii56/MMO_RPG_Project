@@ -15,7 +15,7 @@ MonoBehaviour:
   m_GroupName: Default
   m_GUID: 0ec2c0a0196c24b4eaa6743924753216
   m_SerializeEntries:
-  - m_GUID: 6877fb649746c674d8fbbcf60d41892b
+  - m_GUID: 71edabbe2978f4e42989d15b061f053b
     m_Address: Player
     m_ReadOnly: 0
     m_SerializedLabels:
