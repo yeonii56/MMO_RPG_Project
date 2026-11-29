@@ -11,9 +11,9 @@ namespace Manager
     public class SceneMgr : Singleton<SceneMgr>
     {
         public MapData CurMap;
-        public MonsterMgr Monsters { get; private set; } = new();
         public Vector3Int SpwanPos;
 
+        private AStar _astar = new();
         private Dictionary<int, MapData> _mapData = new();
         private Grid _grid;
         private GameObject _map;
@@ -55,7 +55,7 @@ namespace Manager
             {
                 pos = SceneMgr.Instance.CurMap.RandomPos();
             }
-            while (Monsters.Find(pos) != null);
+            while (ObjectMgr.Instance.Find(pos) != null);
 
             return pos;
         }
@@ -78,7 +78,7 @@ namespace Manager
                 }
 
                 // 몬스터 제거
-                Monsters.Clear();
+                ObjectMgr.Instance.Clear();
 
                 // 에셋 로드
                 AddressableMgr.Instance.UnloadMap();
@@ -129,33 +129,11 @@ namespace Manager
             }
 
             return _grid.CellToWorld(cellPos);
-        }       
-    }
-
-    public class MonsterMgr
-    {
-        private List<CharaController> _monsters = new List<CharaController>();
-
-        public void Add(CharaController obj)
+        }      
+        
+        public List<Vector3Int> GetPath(Vector3Int startCell, Vector3Int _destCell)
         {
-            _monsters.Add(obj);
-        }
-
-        public void Remove(CharaController obj)
-        {
-            _monsters.Remove(obj);
-        }
-
-        public void Clear()
-        {
-            if (_monsters.Count > 0)
-                _monsters.Clear();
-        }
-
-        public CharaController Find(Vector3Int cellPos)
-        {
-            CharaController cc = _monsters.Find(x => x.gameObject.activeSelf && x.CellPos == cellPos);
-            return cc;
+            return _astar.FindPath(startCell, _destCell);
         }
     }
 

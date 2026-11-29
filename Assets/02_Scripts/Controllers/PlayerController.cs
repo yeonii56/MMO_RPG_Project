@@ -123,7 +123,7 @@ public class PlayerController : CharaController
     private IEnumerator AttackCoroutine()
     {
         // 데미지 판정
-        CharaController obj = SceneMgr.Instance.Monsters.Find(GetFrontCell());
+        CharaController obj = ObjectMgr.Instance.Find(GetFrontCell());
         if (obj != null)
         {
             if (obj.TryGetComponent<CharaController>(out var cc))

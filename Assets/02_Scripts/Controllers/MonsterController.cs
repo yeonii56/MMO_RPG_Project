@@ -1,6 +1,8 @@
 using Manager;
+using NUnit.Framework;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using static Define;
 
@@ -9,9 +11,14 @@ public class MonsterController : CharaController
     public int MonsterId { get; private set; }
     public event Action<MonsterController> OnDead;
 
+    [SerializeField]
+    private CharaController _target;
+    private float _searchRange = 5f;
+    [SerializeField]
     private Vector3Int _destCellPos;
     private Coroutine _coDead;
-    private Coroutine _coPatrol;
+    private Coroutine _coPatrol; // 정찰
+    private Coroutine _coSearch; // 탐색
 
     protected override CharaState State
     {
@@ -25,6 +32,11 @@ public class MonsterController : CharaController
                 StopCoroutine(_coPatrol);
                 _coPatrol = null;
             }
+            if (_coSearch != null)
+            {
+                StopCoroutine(_coSearch);
+                _coSearch = null;
+            }
         }
     }
 
@@ -32,6 +44,7 @@ public class MonsterController : CharaController
     {
         base.Init();
 
+        _speed = 3f;
         State = CharaState.Idle;
         Dir = MoveDir.None;
     }
@@ -47,49 +60,52 @@ public class MonsterController : CharaController
 
         if (_coPatrol == null)
         {
-            _coPatrol = StartCoroutine("CoPatrol");
+            _coPatrol = StartCoroutine(CoPatrol());
         }
+        if (_coSearch == null)
+        {
+            _coSearch = StartCoroutine(CoSearch());
+        }
+    }
+    protected override void UpdateDead()
+    {
+        _coDead = StartCoroutine(DeadCoroutine());
     }
 
     protected override void MoveToNextPos()
     {
-        Vector3Int movePos = _destCellPos - CellPos;
+        Vector3Int destPos = _destCellPos;
 
-        if (movePos.x > 0)
+        if (_target != null)
+            _destCellPos = _target.CellPos;
+
+        // A* 경로 가져오기
+        List<Vector3Int> path = SceneMgr.Instance.GetPath(CellPos, destPos);
+        if (path == null || (_target != null && path.Count > 10))
+        {
+            _target = null;
+            State = CharaState.Idle;
+            return;
+        }
+
+        Vector3Int nextPos = path[0];
+        Vector3Int moveCellDir = nextPos - CellPos;
+
+        if (moveCellDir.x > 0)
             Dir = MoveDir.Right;
-        else if (movePos.x < 0)
+        else if (moveCellDir.x < 0)
             Dir = MoveDir.Left;
-        else if (movePos.y > 0)
+        else if (moveCellDir.y > 0)
             Dir = MoveDir.Up;
-        else if (movePos.y < 0)
+        else if (moveCellDir.y < 0)
             Dir = MoveDir.Down;
         else
             Dir = MoveDir.None;
 
-        Vector3Int destPos = CellPos;
 
-        switch (Dir)
+        if (Manager.SceneMgr.Instance.CurMap.CanGo(nextPos) && ObjectMgr.Instance.Find(nextPos) == null)
         {
-            case MoveDir.Up:
-                destPos += Vector3Int.up;
-                break;
-            case MoveDir.Down:
-                destPos += Vector3Int.down;
-                break;
-            case MoveDir.Left:
-                destPos += Vector3Int.left;
-                break;
-            case MoveDir.Right:
-                destPos += Vector3Int.right;
-                break;
-            case MoveDir.None:
-                State = CharaState.Idle;
-                break;
-        }
-
-        if (Manager.SceneMgr.Instance.CurMap.CanGo(destPos) && SceneMgr.Instance.Monsters.Find(destPos) == null)
-        {
-            CellPos = destPos;
+            CellPos = nextPos;
         }
         else
         {
@@ -97,6 +113,7 @@ public class MonsterController : CharaController
         }
     }
 
+    // 정찰
     IEnumerator CoPatrol()
     {
         float time = UnityEngine.Random.Range(1, 4);
@@ -111,7 +128,7 @@ public class MonsterController : CharaController
                 z = 0
             };
 
-            if (SceneMgr.Instance.CurMap.CanGo(rand) && SceneMgr.Instance.Monsters.Find(rand) == null)
+            if (SceneMgr.Instance.CurMap.CanGo(rand) && ObjectMgr.Instance.Find(rand) == null)
             {
                 _destCellPos = CellPos + rand;
                 State = CharaState.Move;
@@ -122,9 +139,22 @@ public class MonsterController : CharaController
         State = CharaState.Idle;
     }
 
-    protected override void UpdateDead()
+    // 타겟(플레이어) 찾기
+    IEnumerator CoSearch()
     {
-        _coDead = StartCoroutine(DeadCoroutine());
+        while (true)
+        {
+            yield return new WaitForSeconds(1f);
+
+            _target = ObjectMgr.Instance.Find((obj) =>
+            {
+                if (obj.TryGetComponent<PlayerController>(out var player) == false)
+                    return false;
+                if ((player.CellPos - CellPos).magnitude < _searchRange)
+                    return true;
+                return false;
+            });
+        }
     }
 
     IEnumerator DeadCoroutine()

@@ -200,7 +200,7 @@ public class CharaController : MonoBehaviour
                 break;
         }
 
-        if (Manager.SceneMgr.Instance.CurMap.CanGo(destPos) && SceneMgr.Instance.Monsters.Find(destPos) == null)
+        if (Manager.SceneMgr.Instance.CurMap.CanGo(destPos) && ObjectMgr.Instance.Find(destPos) == null)
         {
             CellPos = destPos;
         }

@@ -90,7 +90,7 @@ public class Spawner : MonoBehaviour
             mc.Init();
 
             _aliveMonsters[id].Add(mc);
-            SceneMgr.Instance.Monsters.Add(mc);
+            ObjectMgr.Instance.Add(mc);
         }
     }
 
@@ -100,7 +100,7 @@ public class Spawner : MonoBehaviour
 
         _pool.Return(mc.MonsterId, mc);
         _aliveMonsters[mc.MonsterId].Remove(mc);
-        SceneMgr.Instance.Monsters.Remove(mc);
+        ObjectMgr.Instance.Remove(mc);
 
         _isSpawn = true;
     }

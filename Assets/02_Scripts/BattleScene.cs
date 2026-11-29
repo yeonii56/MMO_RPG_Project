@@ -48,7 +48,7 @@ public class BattleScene : MonoBehaviour
         if (obj.TryGetComponent<PlayerController>(out _player))
         {
             _player.CellPos = SceneMgr.Instance.SpwanPos;
-            SceneMgr.Instance.Monsters.Add(_player);
+            ObjectMgr.Instance.Add(_player);
         }
     }
 
