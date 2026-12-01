@@ -10,10 +10,11 @@ public class AStar
     private Vector3Int _destCell; // 목표 위치
     private Node _curNode; // 현재 노드
 
-    public List<Vector3Int> FindPath(Vector3Int startCell, Vector3Int _destCell)
+    public List<Vector3Int> FindPath(Vector3Int startCell, Vector3Int destCell)
     {
         // 초기화
         _curNode = new Node(startCell);
+        _destCell = destCell;
         _openList.Clear();
         _closeList.Clear();
         _openList.Add(_curNode);
@@ -55,9 +56,6 @@ public class AStar
             path.Add(n.Cell);
         }
 
-        if (path.Count < 2)
-            return null;
-
         path.RemoveAt(path.Count - 1); // 이동할 경로이기 때문에 시작 위치는 제거
         path.Reverse();
         return path;
@@ -76,6 +74,9 @@ public class AStar
         int index = 0;
         for (int i = _openList.Count - 1; i >= 0; i--)
         {
+            if (_openList[i].Cell == cell)
+                return;
+
             index = i;
             if (_openList[i].F > n.F || (_openList[i].F == n.F && _openList[i].H > n.H))
             {

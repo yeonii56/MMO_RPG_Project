@@ -5,7 +5,6 @@ using static Define;
 
 public class PlayerController : CharaController
 {
-    private Coroutine _coroutine;
     private bool _isShowPopup = false;
     private Interact _curInteract = Interact.None;
 
@@ -69,15 +68,15 @@ public class PlayerController : CharaController
         if (Input.GetKey(KeyCode.Space))
         {
             State = CharaState.Attack;
-            _coroutine = StartCoroutine(AttackCoroutine());
+            return;
         }
     }
 
     protected override void UpdateDead()
     {
         // UI 팝업 -> 버튼 클릭하면 넘어가게 수정
-        CellPos = Vector3Int.zero;
-        transform.position = SceneMgr.Instance.GetCelltoWorld(CellPos);
+/*        CellPos = Vector3Int.zero;
+        transform.position = SceneMgr.Instance.GetCelltoWorld(CellPos);*/
     }
 
     // 이동 키보드 입력
@@ -120,29 +119,25 @@ public class PlayerController : CharaController
         }
     }
 
-    private IEnumerator AttackCoroutine()
+    protected override IEnumerator CoAttack()
     {
         // 데미지 판정
-        CharaController obj = ObjectMgr.Instance.Find(GetFrontCell());
-        if (obj != null)
+        MonsterController mc = ObjectMgr.Instance.Find(GetFrontCell()) as MonsterController;
+        if (mc == null)
         {
-            if (obj.TryGetComponent<CharaController>(out var cc))
-            {
-                cc.OnDamaged(_damage);
-            }
-            else
-            {
-                Debug.LogError("CharaController not found error");
-            }
+            State = CharaState.Idle;
+            yield break;
         }
+
+        mc.OnDamaged(_damage);
 
         // 시간 대기
         yield return new WaitForSeconds(1f);
         State = CharaState.Idle;
-        _coroutine = null;
+        _coAttack = null;
     }
 
-    // 상호작용 체크
+    // 상호작용 체크 (일단 사용X)
     private void CheckInteract(int interact)
     {
         _curInteract = (Interact)interact;

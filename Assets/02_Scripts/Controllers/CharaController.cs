@@ -1,4 +1,5 @@
 using Manager;
+using System.Collections;
 using UnityEngine;
 using static Define;
 
@@ -7,6 +8,9 @@ public class CharaController : MonoBehaviour
     [SerializeField] protected Animator _anim;
     [SerializeField] protected Transform _trans;
     public Vector3Int CellPos { get; set; } = Vector3Int.zero;
+
+    protected Coroutine _coAttack;
+    protected Coroutine _coDead;
 
     protected float _speed = 5f;
     protected float _hp = 100f;
@@ -23,6 +27,12 @@ public class CharaController : MonoBehaviour
 
             _state = value;
             UpdateAnimation();
+
+            if (_coAttack != null)
+            {
+                StopCoroutine(_coAttack);
+                _coAttack = null;
+            }
         }
     }
     private MoveDir _lastDir = MoveDir.Left;
@@ -150,8 +160,7 @@ public class CharaController : MonoBehaviour
     }
 
     protected virtual void UpdateIdle()
-    {
-    
+    {    
     }
 
     protected virtual void UpdateMove()
@@ -172,6 +181,18 @@ public class CharaController : MonoBehaviour
                 State = CharaState.Move;
             }
         }
+    }
+
+    protected virtual void UpdateAttack()
+    {
+        if (_coAttack == null)
+        {
+            _coAttack = StartCoroutine(CoAttack());
+        }
+    }
+
+    protected virtual void UpdateDead()
+    {
     }
 
     protected virtual void MoveToNextPos()
@@ -206,12 +227,26 @@ public class CharaController : MonoBehaviour
         }
     }
 
-    protected virtual void UpdateAttack()
+    protected MoveDir SetDir(Vector3Int moveCell)
     {
+        MoveDir dir = MoveDir.None;
+
+        if (moveCell.x > 0)
+            dir = MoveDir.Right;
+        else if (moveCell.x < 0)
+            dir = MoveDir.Left;
+        else if (moveCell.y > 0)
+            dir = MoveDir.Up;
+        else if (moveCell.y < 0)
+            dir = MoveDir.Down;
+        else
+            dir = MoveDir.None;
+
+        return dir;
     }
 
-    protected virtual void UpdateDead()
+    protected virtual IEnumerator CoAttack()
     {
-
+        yield return null;
     }
 }
