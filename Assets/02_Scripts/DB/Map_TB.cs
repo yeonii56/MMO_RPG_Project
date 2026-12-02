@@ -2,12 +2,13 @@ using System.Collections.Generic;
 
 public class Map_TB
 {
-    public Dictionary<int, MapList> MapList = new Dictionary<int, MapList>();
-    public Dictionary<int, PotalList> PotalList = new Dictionary<int, PotalList>();
-    public Dictionary<int, Monster> Monster = new Dictionary<int, Monster>();
+    public Dictionary<int, MapListData> MapList = new Dictionary<int, MapListData>();
+    public Dictionary<int, PotalListData> PotalList = new Dictionary<int, PotalListData>();
+    public Dictionary<int, MonsterData> Monster = new Dictionary<int, MonsterData>();
+    public Dictionary<int, SkillData> Skill = new Dictionary<int, SkillData>();
 }
 
-public class MapList
+public class MapListData
 {
     public int Idx { get; init; }
     public string Prefab { get; init; }
@@ -15,7 +16,7 @@ public class MapList
     public string Scene { get; init; }
 }
 
-public class PotalList
+public class PotalListData
 {
     public int Idx { get; init; }
     public int PosX { get; init; }
@@ -24,7 +25,7 @@ public class PotalList
     public int MovePotal { get; init; }
 }
 
-public class Monster
+public class MonsterData
 {
     public int Idx { get; init; }
     public string Prefab { get; init; }
@@ -32,4 +33,13 @@ public class Monster
     public int PosY { get; init; }
     public int MapIdx { get; init; }
     public int Count { get; init; }
+    public int Skill { get; init; }
+}
+
+public class SkillData
+{
+    public int Idx { get; init; }
+    public int Range { get; init; }
+    public float Duration { get; init; }
+    public float Damage { get; init; }
 }

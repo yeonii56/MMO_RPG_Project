@@ -1,5 +1,4 @@
 using Manager;
-using NUnit.Framework;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -8,15 +7,14 @@ using static Define;
 
 public class MonsterController : CharaController
 {
-    public int MonsterId { get; private set; }
+    public MonsterData MonsterData { get; private set; }
     public event Action<MonsterController> OnDead;
 
     private Coroutine _coPatrol; // 정찰
     private Coroutine _coSearch; // 탐색
     private CharaController _target;
-    private float _searchRange = 5f;
-    private float _attackRange = 1.1f;
     private Vector3Int _destCellPos;
+    private int _searchRange = 3; // (1 이면 3*3)
 
     protected override CharaState State
     {
@@ -35,26 +33,15 @@ public class MonsterController : CharaController
                 StopCoroutine(_coSearch);
                 _coSearch = null;
             }
-            if (value != CharaState.Move && _target != null)
-            {
-                _target = null;
-            }
         }
     }
 
-    public override void Init()
+    public void Init(MonsterData data)
     {
-        base.Init();
+        MonsterData = data;
+        _charaSkill = new CharaSkill(data.Skill);
 
         _speed = 3f;
-        _damage = 0f;
-        State = CharaState.Idle;
-        Dir = MoveDir.None;
-    }
-
-    public void Init(int id)
-    {
-        MonsterId = id;
     }
 
     protected override void UpdateIdle()
@@ -86,7 +73,7 @@ public class MonsterController : CharaController
             Vector3Int dir = destPos - CellPos;
 
             // 타겟에 도착
-            if (dir.magnitude <= _attackRange)
+            if (ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
             {
                 Dir = SetDir(dir);
                 State = CharaState.Attack;
@@ -100,7 +87,7 @@ public class MonsterController : CharaController
         if (_target != null && path != null)
         {            
             // 타겟이 너무 멀어짐
-            if ((destPos - CellPos).magnitude > _searchRange)
+            if (ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _searchRange) == false)
             {
                 _target = null;
                 State = CharaState.Idle;
@@ -126,6 +113,16 @@ public class MonsterController : CharaController
         {
             State = CharaState.Idle;
         }
+    }
+
+    private bool TargetIsNull()
+    {
+        if (_target == null || !ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     // 정찰
@@ -171,9 +168,7 @@ public class MonsterController : CharaController
             {
                 if (obj.TryGetComponent<PlayerController>(out var player) == false)
                     return false;
-                if ((CellPos - player.CellPos).magnitude < _searchRange)
-                    return true;
-                return false;
+                return ObjectMgr.Instance.SearchRange(CellPos, obj.CellPos, _searchRange);
             });
         }
     }
@@ -181,26 +176,28 @@ public class MonsterController : CharaController
     protected override IEnumerator CoAttack()
     {
         // 데미지 판정
-        PlayerController pc = ObjectMgr.Instance.Find(GetFrontCell()) as PlayerController;
-        if (pc == null)
+        if (_target == null || !ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
         {
             State = CharaState.Idle;
             yield break;
         }
 
-        pc.OnDamaged(_damage);
-
         // 시간 대기
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(_charaSkill.SkillData.Duration);
+        
+        // 공격모션 후 타겟이 안에 있으면 데미지
+        if (TargetIsNull() == false)
+        {
+            _target.OnDamaged(_charaSkill.SkillData.Damage);
+        }
+
         State = CharaState.Idle;
         _coAttack = null;
     }
 
-    private IEnumerator CoDead()
+    protected override IEnumerator CoDead()
     {
-        yield return new WaitForSeconds(1f);
-        _anim.Rebind();
+        yield return base.CoDead();
         OnDead?.Invoke(this);
-        _coDead = null;
     }
 }

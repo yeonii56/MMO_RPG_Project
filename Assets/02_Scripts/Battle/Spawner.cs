@@ -98,8 +98,8 @@ public class Spawner : MonoBehaviour
     {
         mc.OnDead -= HandleMonsterDead;
 
-        _pool.Return(mc.MonsterId, mc);
-        _aliveMonsters[mc.MonsterId].Remove(mc);
+        _pool.Return(mc.MonsterData.Idx, mc);
+        _aliveMonsters[mc.MonsterData.Idx].Remove(mc);
         ObjectMgr.Instance.Remove(mc);
 
         _isSpawn = true;

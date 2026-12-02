@@ -54,7 +54,7 @@ public class BattleScene : MonoBehaviour
 
     private void MakeMonster(int mapId)
     {
-        List<Monster> monsterDataList = DBMgr.Map_TB.Monster.Values.ToList().FindAll(x => x.MapIdx == mapId);
+        List<MonsterData> monsterDataList = DBMgr.Map_TB.Monster.Values.ToList().FindAll(x => x.MapIdx == mapId);
         Dictionary<int, int> spawnData = new();
 
         foreach (var monsterData in monsterDataList)

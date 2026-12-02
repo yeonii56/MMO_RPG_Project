@@ -1,5 +1,7 @@
 using Manager;
+using System;
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using static Define;
 
@@ -9,17 +11,18 @@ public class CharaController : MonoBehaviour
     [SerializeField] protected Transform _trans;
     public Vector3Int CellPos { get; set; } = Vector3Int.zero;
 
+    protected CharaSkill _charaSkill; // 기본 공격
     protected Coroutine _coAttack;
     protected Coroutine _coDead;
 
     protected float _speed = 5f;
-    protected float _hp = 100f;
-    protected float _damage = 100f;
+    protected float _hp = 100f; // 기본 체력
+    protected bool _isWorld = false; // 다수 공격인지
 
     protected CharaState _state = CharaState.Idle;
     protected virtual CharaState State
     {
-        get {  return _state; }
+        get { return _state; }
         set
         {
             if (value == _state)
@@ -91,7 +94,7 @@ public class CharaController : MonoBehaviour
     public void OnDamaged(float damage)
     {
         _hp -= damage;
-        Debug.Log("OnDamaged");
+        Debug.Log("OnDamaged : " + gameObject.name);
 
         if (_hp <= 0)
         {
@@ -160,7 +163,7 @@ public class CharaController : MonoBehaviour
     }
 
     protected virtual void UpdateIdle()
-    {    
+    {
     }
 
     protected virtual void UpdateMove()
@@ -187,6 +190,9 @@ public class CharaController : MonoBehaviour
     {
         if (_coAttack == null)
         {
+            if (_charaSkill == null)
+                _charaSkill = new CharaSkill(0);
+
             _coAttack = StartCoroutine(CoAttack());
         }
     }
@@ -248,5 +254,12 @@ public class CharaController : MonoBehaviour
     protected virtual IEnumerator CoAttack()
     {
         yield return null;
+    }
+
+    protected virtual IEnumerator CoDead()
+    {
+        yield return new WaitForSeconds(1f);
+        _anim.Rebind();
+        _coDead = null;
     }
 }

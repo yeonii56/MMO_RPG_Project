@@ -85,7 +85,7 @@ public class ObjectPool : MonoBehaviour
         GameObject obj = Instantiate(prefab, transform);
         MonsterController mc = obj.GetComponent<MonsterController>();
         obj.SetActive(false);
-        mc.Init(id);
+        mc.Init(data);
         return mc;
     }
 }

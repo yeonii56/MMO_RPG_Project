@@ -13,7 +13,7 @@ namespace Manager
         public MapData CurMap;
         public Vector3Int SpwanPos;
 
-        private AStar _astar = new();
+        private AStar _aStar = new();
         private Dictionary<int, MapData> _mapData = new();
         private Grid _grid;
         private GameObject _map;
@@ -133,7 +133,7 @@ namespace Manager
         
         public List<Vector3Int> GetPath(Vector3Int startCell, Vector3Int _destCell)
         {
-            return _astar.FindPath(startCell, _destCell);
+            return _aStar.FindPath(startCell, _destCell);
         }
     }
 
@@ -200,7 +200,7 @@ namespace Manager
         // 상호작용 데이터 셋팅
         private void SetInteractData(int mapId)
         {
-            if (DBMgr.Map_TB.MapList.TryGetValue(mapId, out MapList mapList) == false)
+            if (DBMgr.Map_TB.MapList.TryGetValue(mapId, out MapListData mapList) == false)
             {
                 Debug.LogError("Map_TB MapList error : " + mapId);
                 return;

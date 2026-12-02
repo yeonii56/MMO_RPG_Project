@@ -70,7 +70,8 @@
       "PosX": 6,
       "PosY": 4,
       "MapIdx": 201,
-      "Count": 2
+      "Count": 2,
+      "Skill": 10101
     },
     "20102": {
       "Idx": 20102,
@@ -78,7 +79,8 @@
       "PosX": 3,
       "PosY": 8,
       "MapIdx": 201,
-      "Count": 1
+      "Count": 1,
+      "Skill": 10202
     },
     "20201": {
       "Idx": 20201,
@@ -86,7 +88,8 @@
       "PosX": 3,
       "PosY": 2,
       "MapIdx": 202,
-      "Count": 2
+      "Count": 2,
+      "Skill": 0
     },
     "30101": {
       "Idx": 30101,
@@ -94,7 +97,34 @@
       "PosX": 5,
       "PosY": 5,
       "MapIdx": 301,
-      "Count": 1
+      "Count": 1,
+      "Skill": 0
+    }
+  },
+  "Skill": {
+    "10101": {
+      "Idx": 10101,
+      "Range": 1,
+      "Duration": 1,
+      "Damage": 30
+    },
+    "10102": {
+      "Idx": 10102,
+      "Range": 3,
+      "Duration": 1,
+      "Damage": 30
+    },
+    "10201": {
+      "Idx": 10201,
+      "Range": 1,
+      "Duration": 0.5,
+      "Damage": 50
+    },
+    "10202": {
+      "Idx": 10202,
+      "Range": 3,
+      "Duration": 0.5,
+      "Damage": 50
     }
   }
 }

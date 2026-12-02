@@ -1,10 +1,13 @@
 using Manager;
+using NUnit.Framework;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using static Define;
 
 public class PlayerController : CharaController
 {
+    private List<CharaSkill> _skills;
     private bool _isShowPopup = false;
     private Interact _curInteract = Interact.None;
 
@@ -18,6 +21,31 @@ public class PlayerController : CharaController
     private void LateUpdate()
     {
         Camera.main.transform.position = new Vector3(transform.position.x + 0.5f, transform.position.y + 0.5f, -10f);
+    }
+
+    public override void Init()
+    {
+        base.Init();
+
+        // 서버에서 가져온 정보 연결 필요 (임시 작업)
+        int[] skill = { 10102, 10201 };
+
+        _skills = new List<CharaSkill>();
+        foreach (var s in skill)
+        {
+            _skills.Add(new CharaSkill(s));
+        }
+    }
+
+    public void SetSkill(int i)
+    {
+        if (_skills.Count <= i)
+        {
+            _charaSkill = _skills[0];
+            return;
+        }
+
+        _charaSkill = _skills[i];
     }
 
     protected override void UpdateController()
@@ -75,8 +103,8 @@ public class PlayerController : CharaController
     protected override void UpdateDead()
     {
         // UI 팝업 -> 버튼 클릭하면 넘어가게 수정
-/*        CellPos = Vector3Int.zero;
-        transform.position = SceneMgr.Instance.GetCelltoWorld(CellPos);*/
+        /*        CellPos = Vector3Int.zero;
+                transform.position = SceneMgr.Instance.GetCelltoWorld(CellPos);*/
     }
 
     // 이동 키보드 입력
@@ -112,7 +140,7 @@ public class PlayerController : CharaController
             case Interact.None:
                 break;
             case Interact.Potal:
-                
+
                 break;
             default:
                 break;
@@ -121,18 +149,38 @@ public class PlayerController : CharaController
 
     protected override IEnumerator CoAttack()
     {
-        // 데미지 판정
-        MonsterController mc = ObjectMgr.Instance.Find(GetFrontCell()) as MonsterController;
-        if (mc == null)
+        List<CharaController> targets;
+
+        // 다수 공격
+        if (_isWorld)
         {
-            State = CharaState.Idle;
-            yield break;
+            targets = ObjectMgr.Instance.Find(CellPos, _charaSkill.SkillData.Range);
+
+            if (targets.Count == 0)
+            {
+                State = CharaState.Idle;
+                yield break;
+            }
+        }
+        // 단일 공격
+        else
+        {
+            MonsterController mc = ObjectMgr.Instance.Find(GetFrontCell()) as MonsterController;
+            if (mc == null)
+            {
+                State = CharaState.Idle;
+                yield break;
+            }
+            targets = new() { mc };
         }
 
-        mc.OnDamaged(_damage);
-
         // 시간 대기
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSeconds(_charaSkill.SkillData.Duration);
+
+        foreach (CharaController target in targets)
+        {
+            target.OnDamaged(_charaSkill.SkillData.Damage);
+        }
         State = CharaState.Idle;
         _coAttack = null;
     }
