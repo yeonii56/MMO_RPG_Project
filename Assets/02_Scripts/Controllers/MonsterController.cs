@@ -16,10 +16,10 @@ public class MonsterController : CharaController
     private Vector3Int _destCellPos;
     private int _searchRange = 3; // (1 이면 3*3)
 
-    protected override CharaState State
+    public override CharaState State
     {
         get { return _state; }
-        set
+        protected set
         {
             base.State = value;
 
@@ -56,12 +56,7 @@ public class MonsterController : CharaController
         {
             _coSearch = StartCoroutine(CoSearch());
         }
-    }
-
-    protected override void UpdateDead()
-    {
-        _coDead = StartCoroutine(CoDead());
-    }    
+    }   
 
     protected override void MoveToNextPos()
     {
@@ -73,7 +68,7 @@ public class MonsterController : CharaController
             Vector3Int dir = destPos - CellPos;
 
             // 타겟에 도착
-            if (ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
+            if (SkillTargetIsNull() == false)
             {
                 Dir = SetDir(dir);
                 State = CharaState.Attack;
@@ -114,10 +109,10 @@ public class MonsterController : CharaController
             State = CharaState.Idle;
         }
     }
-
-    private bool TargetIsNull()
+    
+    private bool SkillTargetIsNull()
     {
-        if (_target == null || !ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
+        if (_target == null || _target.State == CharaState.Dead || !ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
         {
             return true;
         }
@@ -158,7 +153,7 @@ public class MonsterController : CharaController
         {
             yield return new WaitForSeconds(0.5f);
 
-            if (_target != null)
+            if (_target != null && _target.State != CharaState.Dead)
             {
                 State = CharaState.Move;
                 yield break;
@@ -168,6 +163,8 @@ public class MonsterController : CharaController
             {
                 if (obj.TryGetComponent<PlayerController>(out var player) == false)
                     return false;
+                if (player.State == CharaState.Dead)
+                    return false;
                 return ObjectMgr.Instance.SearchRange(CellPos, obj.CellPos, _searchRange);
             });
         }
@@ -175,23 +172,16 @@ public class MonsterController : CharaController
 
     protected override IEnumerator CoAttack()
     {
-        // 데미지 판정
-        if (_target == null || !ObjectMgr.Instance.SearchRange(CellPos, _target.CellPos, _charaSkill.SkillData.Range))
-        {
-            State = CharaState.Idle;
-            yield break;
-        }
-
-        // 시간 대기
-        yield return new WaitForSeconds(_charaSkill.SkillData.Duration);
-        
+        yield return base.CoAttack();
+       
         // 공격모션 후 타겟이 안에 있으면 데미지
-        if (TargetIsNull() == false)
+        if (SkillTargetIsNull() == false)
         {
             _target.OnDamaged(_charaSkill.SkillData.Damage);
         }
 
-        State = CharaState.Idle;
+        if (State == CharaState.Attack)
+            State = CharaState.Idle;
         _coAttack = null;
     }
 
@@ -199,5 +189,6 @@ public class MonsterController : CharaController
     {
         yield return base.CoDead();
         OnDead?.Invoke(this);
+        _coDead = null;
     }
 }

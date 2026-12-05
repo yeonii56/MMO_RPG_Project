@@ -12,7 +12,7 @@ public class TitleScene : MonoBehaviour
 
     public void ClickStartBtn()
     {
-        SceneMgr.Instance.LoadScene(_sceneName);
+        _ = SceneMgr.Instance.LoadScene(_sceneName, false);
     }
 
     private void Init()

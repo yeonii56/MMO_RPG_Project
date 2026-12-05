@@ -20,15 +20,22 @@ namespace Manager
         private bool _isChangeMap = false;
         private bool _isLoading = false;
 
-        // 씬 로드
-
-        public async Task LoadScene(string sceneName)
+        // 연출: 화면 페이드 아웃 -> 씬 이동 -> 페이드 인 
+        // 씬 로드, 
+        public async Task LoadScene(string sceneName, bool fade = true)
         {
             if (_isLoading) return;
             _isLoading = true;
 
             try
             {
+                // 페이드 아웃
+                if (fade)
+                {
+                    float fadeOutTime = UIMgr.Instance.ShowFade(true);
+                    await Awaitable.WaitForSecondsAsync(fadeOutTime);
+                }
+
                 await AddressableMgr.Instance.StartLoadAssets();
 
                 var op = SceneManager.LoadSceneAsync(sceneName);
@@ -44,6 +51,12 @@ namespace Manager
             }
             finally
             {
+                // 페이드 인 (성공/실패와 관계없이 화면은 다시 밝혀줌)
+                if (fade)
+                {
+                    float fadeInTime = UIMgr.Instance.ShowFade(false);
+                    await Awaitable.WaitForSecondsAsync(fadeInTime);
+                }
                 _isLoading = false;
             }
         }
@@ -319,7 +332,7 @@ namespace Manager
                 // 씬 교체
                 if (map.Scene != _sceneName)
                 {
-                    SceneMgr.Instance.LoadScene(_sceneName);
+                    _ = SceneMgr.Instance.LoadScene(_sceneName);
                 }
             }
         }

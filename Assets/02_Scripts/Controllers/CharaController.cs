@@ -1,4 +1,5 @@
 using Manager;
+using Spine.Unity;
 using System;
 using System.Collections;
 using Unity.VisualScripting;
@@ -12,18 +13,21 @@ public class CharaController : MonoBehaviour
     public Vector3Int CellPos { get; set; } = Vector3Int.zero;
 
     protected CharaSkill _charaSkill; // 기본 공격
+    protected SkeletonMecanim _skeleton; // 스파인 스켈레톤
+
     protected Coroutine _coAttack;
     protected Coroutine _coDead;
+    protected Coroutine _coDamaged;
 
     protected float _speed = 5f;
     protected float _hp = 100f; // 기본 체력
     protected bool _isWorld = false; // 다수 공격인지
 
     protected CharaState _state = CharaState.Idle;
-    protected virtual CharaState State
+    public virtual CharaState State
     {
         get { return _state; }
-        set
+        protected set
         {
             if (value == _state)
                 return;
@@ -94,11 +98,20 @@ public class CharaController : MonoBehaviour
     public void OnDamaged(float damage)
     {
         _hp -= damage;
-        Debug.Log("OnDamaged : " + gameObject.name);
 
+        // 죽음
         if (_hp <= 0)
         {
             State = CharaState.Dead;
+            return;
+        }
+
+        if (_skeleton != null)
+        {
+            if (_coDamaged == null)
+            {
+                _coDamaged = StartCoroutine(CoDamaged());
+            }
         }
     }
 
@@ -108,6 +121,7 @@ public class CharaController : MonoBehaviour
         Dir = Define.MoveDir.None;
 
         transform.position = Manager.SceneMgr.Instance.GetCelltoWorld(CellPos);
+        _skeleton = GetComponentInChildren<SkeletonMecanim>();
     }
 
     protected virtual void UpdateController()
@@ -199,6 +213,10 @@ public class CharaController : MonoBehaviour
 
     protected virtual void UpdateDead()
     {
+        if (_coDead == null)
+        {
+            _coDead = StartCoroutine(CoDead());
+        }
     }
 
     protected virtual void MoveToNextPos()
@@ -253,13 +271,38 @@ public class CharaController : MonoBehaviour
 
     protected virtual IEnumerator CoAttack()
     {
-        yield return null;
+        yield return null; // 애니메이션 반영 대기
+
+        while (true)
+        {
+            // 도중에 죽는 등 취소
+            if (State != CharaState.Attack)
+            {
+                _coAttack = null;
+                yield break;
+            }
+
+            AnimatorStateInfo info = _anim.GetCurrentAnimatorStateInfo(0);
+            if (!_anim.IsInTransition(0) && info.IsName("Attack") && info.normalizedTime >= 0.4f) // 공격 모션 대기
+                break;
+
+            yield return null;
+        }
     }
 
     protected virtual IEnumerator CoDead()
     {
-        yield return new WaitForSeconds(1f);
-        _anim.Rebind();
-        _coDead = null;
+        yield return null; // 애니메이션 교체 대기
+
+        AnimatorStateInfo info = _anim.GetCurrentAnimatorStateInfo(0);
+        yield return new WaitForSeconds(info.length);
+    }
+
+    protected IEnumerator CoDamaged()
+    {
+        _skeleton.Skeleton.SetColor(Color.red);
+        yield return new WaitForSeconds(0.2f);
+        _skeleton.Skeleton.SetColor(Color.white);
+        _coDamaged = null;
     }
 }

@@ -1,13 +1,18 @@
 using Manager;
 using NUnit.Framework;
+using Spine;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.VisualScripting;
 using UnityEngine;
 using static Define;
 
 public class PlayerController : CharaController
 {
-    private List<CharaSkill> _skills;
+    [SerializeField] private Input.InputReader _input;
+    private CharaSkill[] _skills;
+    List<CharaController> _targets = new();
     private bool _isShowPopup = false;
     private Interact _curInteract = Interact.None;
 
@@ -16,6 +21,16 @@ public class PlayerController : CharaController
         None = 1,
         Potal = 2,
 
+    }
+
+    private void OnEnable()
+    {
+        _input.OnSkill += GetSkillInput;
+    }
+
+    private void OnDisable()
+    {
+        _input.OnSkill -= GetSkillInput;
     }
 
     private void LateUpdate()
@@ -27,25 +42,27 @@ public class PlayerController : CharaController
     {
         base.Init();
 
-        // 서버에서 가져온 정보 연결 필요 (임시 작업)
-        int[] skill = { 10102, 10201 };
+        _skills = new CharaSkill[4];
 
-        _skills = new List<CharaSkill>();
-        foreach (var s in skill)
-        {
-            _skills.Add(new CharaSkill(s));
-        }
+        // 서버에서 가져온 정보 연결 필요 (임시 작업)
+        SetSkill(new int[]{ 10102, 0, 0, 10201 }); 
     }
 
-    public void SetSkill(int i)
+    public bool SelectSkill(int key)
     {
-        if (_skills.Count <= i)
+        int index = key - 1;
+
+        if (key > _skills.Length)
+            return false;
+
+        if (_skills[index] == null)
         {
-            _charaSkill = _skills[0];
-            return;
+            Debug.Log($"스킬이 없습니다 : {key}");
+            return false;
         }
 
-        _charaSkill = _skills[i];
+        _charaSkill = _skills[index];
+        return true;
     }
 
     protected override void UpdateController()
@@ -53,14 +70,12 @@ public class PlayerController : CharaController
         switch (State)
         {
             case CharaState.Idle:
-                GetDirInput();
-                GetInteractInput();
+                GetDirInput(_input.input.GamePlay.MoveAction.ReadValue<Vector2>());
                 break;
             case CharaState.Move:
-                GetDirInput();
+                GetDirInput(_input.input.GamePlay.MoveAction.ReadValue<Vector2>());
                 break;
             case CharaState.Interact:
-                UpdateInteract();
                 break;
             case CharaState.Attack:
                 break;
@@ -79,10 +94,6 @@ public class PlayerController : CharaController
             State = CharaState.Interact;
     }
 
-    public void UpdateInteract()
-    {
-    }
-
     protected override void UpdateIdle()
     {
         // 이동
@@ -93,42 +104,55 @@ public class PlayerController : CharaController
         }
 
         // 스킬
-        if (Input.GetKey(KeyCode.Space))
-        {
-            State = CharaState.Attack;
-            return;
-        }
-    }
-
-    protected override void UpdateDead()
-    {
-        // UI 팝업 -> 버튼 클릭하면 넘어가게 수정
-        /*        CellPos = Vector3Int.zero;
-                transform.position = SceneMgr.Instance.GetCelltoWorld(CellPos);*/
+        /*        if (Input.GetKey(KeyCode.Space))
+                {
+                    State = CharaState.Attack;
+                    return;
+                }*/
     }
 
     // 이동 키보드 입력
-    private void GetDirInput()
+    private void GetDirInput(Vector2 dir)
     {
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow))
+        if (dir == Vector2.up)
         {
             Dir = MoveDir.Up;
         }
-        else if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow))
+        else if (dir == Vector2.down)
         {
             Dir = MoveDir.Down;
         }
-        else if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+        else if (dir == Vector2.left)
         {
             Dir = MoveDir.Left;
         }
-        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+        else if (dir == Vector2.right)
         {
             Dir = MoveDir.Right;
         }
         else
         {
             Dir = MoveDir.None;
+        }
+    }
+
+    private void GetSkillInput(int key)
+    {
+        if (State == CharaState.Idle || State == CharaState.Move)
+        {
+            if (SelectSkill(key) == false)
+                return;
+
+            if (FindTarget())
+            {
+                State = CharaState.Attack;
+                return;
+            }
+            else
+            {
+                Debug.Log("타겟을 찾을 수 없습니다.");
+                return;
+            }
         }
     }
 
@@ -147,42 +171,68 @@ public class PlayerController : CharaController
         }
     }
 
-    protected override IEnumerator CoAttack()
+    private void SetSkill(int[] skill)
     {
-        List<CharaController> targets;
+        for (int i = 0; i < _skills.Length; i++)
+        {
+            if (skill.Length > i)
+            {
+                if (skill[i] == 0)
+                    _skills[i] = null;
+                else
+                    _skills[i] = new CharaSkill(skill[i]);
+            }
+        }
+    }
+
+    private bool FindTarget()
+    {
+        _targets.Clear();
 
         // 다수 공격
         if (_isWorld)
         {
-            targets = ObjectMgr.Instance.Find(CellPos, _charaSkill.SkillData.Range);
-
-            if (targets.Count == 0)
-            {
-                State = CharaState.Idle;
-                yield break;
-            }
+            _targets = ObjectMgr.Instance.Find(CellPos, _charaSkill.SkillData.Range);
         }
         // 단일 공격
         else
         {
             MonsterController mc = ObjectMgr.Instance.Find(GetFrontCell()) as MonsterController;
-            if (mc == null)
-            {
-                State = CharaState.Idle;
-                yield break;
-            }
-            targets = new() { mc };
+            if (mc != null)
+                _targets = new() { mc };
         }
 
-        // 시간 대기
-        yield return new WaitForSeconds(_charaSkill.SkillData.Duration);
+        foreach (var tg in _targets)
+        {
+            if (tg.State != CharaState.Dead)
+                return true;
+        }
 
-        foreach (CharaController target in targets)
+        return false;
+    }
+
+    protected override IEnumerator CoAttack()
+    {
+        yield return base.CoAttack();
+
+        // 타겟 탐색        
+        if (FindTarget() == false)
+            yield break;
+
+        foreach (CharaController target in _targets)
         {
             target.OnDamaged(_charaSkill.SkillData.Damage);
         }
-        State = CharaState.Idle;
+
+        if (State == CharaState.Attack)
+            State = CharaState.Idle;
         _coAttack = null;
+    }
+
+    protected override IEnumerator CoDead()
+    {
+        yield return base.CoDead();
+        _ = SceneMgr.Instance.LoadScene("MainScene");
     }
 
     // 상호작용 체크 (일단 사용X)

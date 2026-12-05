@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   _anim: {fileID: 7759646232638755611}
   _trans: {fileID: 5704035080657782727}
+  _input: {fileID: 11400000, guid: 47bf4d59fdee1894587cbd233d2059c0, type: 2}
 --- !u!1 &7959878562505571290
 GameObject:
   m_ObjectHideFlags: 0
