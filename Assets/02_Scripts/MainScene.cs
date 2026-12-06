@@ -5,15 +5,20 @@ public class MainScene : MonoBehaviour
 {
     private PlayerController _player;
 
-    private void Awake()
+    private void Start()
     {
         Init();
     }
 
     private async void Init()
     {
-        Manager.SceneMgr.Instance.SetMapData(101);
-        await Manager.SceneMgr.Instance.ChangeMap();
+        while (true)
+        {
+            await Awaitable.EndOfFrameAsync();
+
+            if (!SceneMgr.Instance._isChangeMap && !SceneMgr.Instance._isLoading)
+                break;
+        }
 
         if (_player == null)
             MakeChara("Player");

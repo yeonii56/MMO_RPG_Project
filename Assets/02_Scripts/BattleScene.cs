@@ -29,7 +29,13 @@ public class BattleScene : MonoBehaviour
 
     private async void MakeMap(int mapID)
     {
-        await SceneMgr.Instance.ChangeMap();
+        while (true)
+        {
+            await Awaitable.EndOfFrameAsync();
+
+            if (!SceneMgr.Instance._isChangeMap && !SceneMgr.Instance._isLoading)
+                break;
+        }
 
         MakeMonster(mapID);
 

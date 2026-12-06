@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 
 namespace Manager
 {
@@ -17,25 +18,18 @@ namespace Manager
         private Dictionary<int, MapData> _mapData = new();
         private Grid _grid;
         private GameObject _map;
-        private bool _isChangeMap = false;
-        private bool _isLoading = false;
-
-        // 연출: 화면 페이드 아웃 -> 씬 이동 -> 페이드 인 
-        // 씬 로드, 
-        public async Task LoadScene(string sceneName, bool fade = true)
+        public bool _isChangeMap { get; private set; } = false;
+        public bool _isLoading { get; private set; } = false;
+        public Grid CurGrid { get { return _grid; } }
+       
+        // 씬 로드
+        public async Task LoadScene(string sceneName, int mapId = 0)
         {
             if (_isLoading) return;
             _isLoading = true;
 
             try
             {
-                // 페이드 아웃
-                if (fade)
-                {
-                    float fadeOutTime = UIMgr.Instance.ShowFade(true);
-                    await Awaitable.WaitForSecondsAsync(fadeOutTime);
-                }
-
                 await AddressableMgr.Instance.StartLoadAssets();
 
                 var op = SceneManager.LoadSceneAsync(sceneName);
@@ -51,30 +45,37 @@ namespace Manager
             }
             finally
             {
-                // 페이드 인 (성공/실패와 관계없이 화면은 다시 밝혀줌)
-                if (fade)
-                {
-                    float fadeInTime = UIMgr.Instance.ShowFade(false);
-                    await Awaitable.WaitForSecondsAsync(fadeInTime);
-                }
+                if (mapId != 0)
+                    await ChangeMap(mapId);
+
                 _isLoading = false;
             }
         }
 
-        public Vector3Int GetRandomPos()
+        // 맵 로드
+        public void LoadMap(int mapid)
         {
-            Vector3Int pos;
-            do
+            if (DBMgr.Map_TB.MapList.TryGetValue(mapid, out var map) == false)
             {
-                pos = SceneMgr.Instance.CurMap.RandomPos();
+                Debug.LogError($"mapListData error : {map}");
+                map = new MapListData();
             }
-            while (ObjectMgr.Instance.Find(pos) != null);
 
-            return pos;
+            // 씬 교체
+            if (map.Scene != CurMap.mapListData.Scene)
+            {
+                UIMgr.Instance.OnFade += () => SceneMgr.Instance.LoadScene(map.Scene, mapid);
+            }
+            else
+            {
+                UIMgr.Instance.OnFade += () => SceneMgr.Instance.ChangeMap(mapid);
+            }
+
+            _ = UIMgr.Instance.ShowFade();
         }
 
         // 맵 교체
-        public async Task ChangeMap()
+        private async Task ChangeMap(int mapId)
         {
             if (_isChangeMap)
                 return;
@@ -82,6 +83,9 @@ namespace Manager
             try
             {
                 _isChangeMap = true;
+
+                // 맵 데이터 교체
+                SetMapData(mapId);
 
                 // 맵 제거
                 if (_map != null)
@@ -109,6 +113,7 @@ namespace Manager
                 {
                     Debug.LogError("grid component null error");
                 }
+                CurMap.SetPotalTile();
             }
             catch (Exception e)
             {
@@ -121,7 +126,7 @@ namespace Manager
         }
 
         // 맵 데이터 셋팅
-        public void SetMapData(int mapId)
+        private void SetMapData(int mapId)
         {
             if (CurMap != null && mapId == CurMap.MapId)
                 return;
@@ -148,11 +153,37 @@ namespace Manager
         {
             return _aStar.FindPath(startCell, _destCell);
         }
+
+        public Vector3Int GetRandomPos()
+        {
+            Vector3Int pos;
+            do
+            {
+                pos = SceneMgr.Instance.CurMap.RandomPos();
+            }
+            while (ObjectMgr.Instance.Find(pos) != null);
+
+            return pos;
+        }
+
     }
 
     public class MapData
     {        
         public int MapId { get; private set; }
+        public MapListData mapListData
+        {
+            get
+            {
+                if (DBMgr.Map_TB.MapList.TryGetValue(MapId, out MapListData mapListData) == false)
+                {
+                    Debug.LogError($"MapListData error : {mapListData}");
+                    mapListData = new();
+                }
+
+                return mapListData;
+            }            
+        }
         private Dictionary<Vector3Int, TileData> _interactTiles = new(); // 상호작용 타일
         private int[,] _collision; // 충돌 체크
         private int _minX, _maxX, _minY, _maxY;
@@ -210,6 +241,18 @@ namespace Manager
             return false;
         }
 
+        // 포탈 색 입히기
+        public void SetPotalTile()
+        {
+            Tilemap tm = SceneMgr.Instance.CurGrid.transform.GetChild(2).GetComponent<Tilemap>();
+            TileBase potalTexture = AddressableMgr.Instance.GetAsset<TileBase>("Potal");
+
+            foreach (var potal in _interactTiles)
+            {
+                tm.SetTile(potal.Key, potalTexture);
+            }
+        }
+
         // 상호작용 데이터 셋팅
         private void SetInteractData(int mapId)
         {
@@ -224,7 +267,8 @@ namespace Manager
             {
                 if (potal.MapIdx == mapId)
                 {
-                    _interactTiles.Add(new Vector3Int(potal.PosX, potal.PosY, 0), new Potal(potal.Idx));
+                    Vector3Int pos = new Vector3Int(potal.PosX, potal.PosY, 0);                    
+                    _interactTiles.Add(pos, new Potal(potal.Idx));
                 }
             }
         }
@@ -264,8 +308,6 @@ namespace Manager
 
             Addressables.Release(handle);
         }
-
-
     }
 
     public class TileData
@@ -326,14 +368,10 @@ namespace Manager
             if (DBMgr.Map_TB.MapList.TryGetValue(SceneMgr.Instance.CurMap.MapId, out var map))
             {
                 // 맵 데이터 교체
-                SceneMgr.Instance.SetMapData(_moveMapIdx);
                 SceneMgr.Instance.SpwanPos = _spwanPos;
 
                 // 씬 교체
-                if (map.Scene != _sceneName)
-                {
-                    _ = SceneMgr.Instance.LoadScene(_sceneName);
-                }
+                SceneMgr.Instance.LoadMap(_moveMapIdx);
             }
         }
     }

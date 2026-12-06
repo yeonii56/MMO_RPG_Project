@@ -232,7 +232,9 @@ public class PlayerController : CharaController
     protected override IEnumerator CoDead()
     {
         yield return base.CoDead();
-        _ = SceneMgr.Instance.LoadScene("MainScene");
+
+        SceneMgr.Instance.SpwanPos = Vector3Int.zero;
+        SceneMgr.Instance.LoadMap(101);
     }
 
     // 상호작용 체크 (일단 사용X)

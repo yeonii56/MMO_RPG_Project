@@ -24,13 +24,13 @@ public class InitScene : MonoBehaviour
     // 타이틀씬 로드
     private void LoadTitleScene()
     {
-        _ = Manager.SceneMgr.Instance.LoadScene("TitleScene", false);
+        _ = Manager.SceneMgr.Instance.LoadScene("TitleScene");
     }
 
     private void Init()
     {
         Manager.AddressableMgr.Instance.AddLoadAssets("Player", typeof(GameObject));
-        Manager.AddressableMgr.Instance.AddLoadAssets("Potal", typeof(Tile));
+        Manager.AddressableMgr.Instance.AddLoadAssets("Potal", typeof(TileBase));
 
         // DB
         Manager.AddressableMgr.Instance.AddLoadAssets("Map_TB", typeof(TextAsset));

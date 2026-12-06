@@ -3,8 +3,6 @@ using UnityEngine;
 
 public class TitleScene : MonoBehaviour
 {
-    private string _sceneName;
-
     private void Start()
     {
         Init();
@@ -12,7 +10,7 @@ public class TitleScene : MonoBehaviour
 
     public void ClickStartBtn()
     {
-        _ = SceneMgr.Instance.LoadScene(_sceneName, false);
+        _ = SceneMgr.Instance.LoadScene("MainScene", 101);
     }
 
     private void Init()
@@ -25,6 +23,5 @@ public class TitleScene : MonoBehaviour
     private void SetData()
     {
         SceneMgr.Instance.SpwanPos = Vector3Int.zero;
-        _sceneName = "MainScene";
     }
 }
