@@ -50,7 +50,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\02_Scripts\Data\GlobalData.cs" />
+    <Compile Include="Assets\02_Scripts\UIBase\Portrait\ItemPortrait.cs" />
+    <Compile Include="Assets\02_Scripts\UIBase\Panel\MainUI.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModuleUI.cs" />
+    <Compile Include="Assets\02_Scripts\UIBase\Interface\IPanel.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModuleEPOOutline.cs" />
     <Compile Include="Assets\02_Scripts\Utils\AStar.cs" />
     <Compile Include="Assets\02_Scripts\Battle\Spawner.cs" />
@@ -60,8 +63,10 @@
     <Compile Include="Assets\05_Plugin\Cainos\Pixel Art Top Down - Basic\Script\PropsAltar.cs" />
     <Compile Include="Assets\02_Scripts\DB\Map_TB.cs" />
     <Compile Include="Assets\02_Scripts\MainScene.cs" />
+    <Compile Include="Assets\02_Scripts\Data\UserData.cs" />
     <Compile Include="Assets\02_Scripts\Managers\AddressableMgr.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModuleUnityVersion.cs" />
+    <Compile Include="Assets\02_Scripts\UIBase\Panel\ItemPanel.cs" />
     <Compile Include="Assets\05_Plugin\Cainos\Pixel Art Top Down - Basic\Script\StairsLayerTrigger.cs" />
     <Compile Include="Assets\02_Scripts\Input\InputReader.cs" />
     <Compile Include="Assets\05_Plugin\Cainos\Pixel Art Top Down - Basic\Script\SpriteColorAnimation.cs" />
@@ -69,9 +74,12 @@
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModulePhysics2D.cs" />
     <Compile Include="Assets\02_Scripts\Input\GameInput.cs" />
     <Compile Include="Assets\02_Scripts\Controllers\PlayerController.cs" />
+    <Compile Include="Assets\02_Scripts\Data\ItemInfo.cs" />
     <Compile Include="Assets\02_Scripts\UIBase\PopupMgr.cs" />
+    <Compile Include="Assets\02_Scripts\UIBase\Panel\SkillPanel.cs" />
     <Compile Include="Assets\02_Scripts\DB\DBMgr.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModuleUIToolkit.cs" />
+    <Compile Include="Assets\02_Scripts\Data\CharaInfo.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModuleAudio.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModuleSprite.cs" />
     <Compile Include="Assets\02_Scripts\Managers\UIMgr.cs" />
@@ -80,6 +88,7 @@
     <Compile Include="Assets\02_Scripts\TitleScene.cs" />
     <Compile Include="Assets\05_Plugin\DOTween\Modules\DOTweenModulePhysics.cs" />
     <Compile Include="Assets\02_Scripts\BattleScene.cs" />
+    <Compile Include="Assets\02_Scripts\UIBase\Panel\CharaInfoPanel.cs" />
     <Compile Include="Assets\02_Scripts\Utils\Singleton.cs" />
     <Compile Include="Assets\02_Scripts\Managers\Content\ObjectMgr.cs" />
     <Compile Include="Assets\02_Scripts\Managers\SceneMgr.cs" />

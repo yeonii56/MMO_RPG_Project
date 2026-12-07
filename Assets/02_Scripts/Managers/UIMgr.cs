@@ -7,11 +7,15 @@ using UnityEngine.UI;
 public class UIMgr : Singleton<UIMgr>
 {
     [Header("Panel")]
+    [SerializeField] private MainUI _mainUI;
+    [SerializeField] private ItemPanel _itemPanel;
+    [SerializeField] private SkillPanel _skillPanel;
     [SerializeField] private Image _fadePanel;
 
     [Header("Popup")]
     [SerializeField] private KeyAlertPopup _keyAlertPopup;
 
+    private IPanel _curPanel;
     public event Func<Task> OnFade;
 
     protected override void Awake()
@@ -21,18 +25,29 @@ public class UIMgr : Singleton<UIMgr>
 
     public void OpenKeyAlertPopup(string key)
     {
-        if (_keyAlertPopup != null)
-        {
-            _keyAlertPopup.Open(key);
-        }
+        _keyAlertPopup.Open(key);
+    }
+
+    public void OpenMainPanel()
+    {
+        _mainUI.Open();
+    }
+
+    public void OpenItemPanel()
+    {
+        _curPanel = _itemPanel;
+        _itemPanel.Open();
+    }
+
+    public void CloseCurPanel()
+    {
+        if (_curPanel != null)
+            _curPanel.Close();
     }
 
     public void CloseKeyAlertPopup()
     {
-        if (_keyAlertPopup != null)
-        {
-            _keyAlertPopup.Close();
-        }
+        _keyAlertPopup.Close();
     }
 
     public async Task ShowFade()
@@ -54,28 +69,4 @@ public class UIMgr : Singleton<UIMgr>
 
         OnFade = null;
     }
-
-   /* public float ShowFade(bool fadeOut) // or fadeIn
-    {
-        float duration = 0f;
-
-        if (_fadePanel != null)
-        {
-            duration = 1f;
-            _fadePanel.gameObject.SetActive(true);
-
-            if (fadeOut)
-            {
-                _fadePanel.color = new Color32(0, 0, 0, 0);
-                _fadePanel.DOColor(new Color32(0, 0, 0, 255), duration);
-            }
-            else
-            {
-                _fadePanel.color = new Color32(0, 0, 0, 255);
-                _fadePanel.DOColor(new Color32(0, 0, 0, 0), duration).OnComplete(() => _fadePanel.gameObject.SetActive(false));
-            }            
-        }
-
-        return duration;
-    }*/
 }

@@ -10,6 +10,11 @@ public class TitleScene : MonoBehaviour
 
     public void ClickStartBtn()
     {
+        // 1. 버튼 사라짐
+
+        // 2. 유저 정보 가져옴 (서버에서 받는걸로 수정)
+        UserData.UpDateCharaInfo(new Data.CharaInfo());
+        // 3. 씬 이동
         _ = SceneMgr.Instance.LoadScene("MainScene", 101);
     }
 

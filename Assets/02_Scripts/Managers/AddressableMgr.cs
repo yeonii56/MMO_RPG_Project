@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Unity.Burst.Intrinsics;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -36,10 +37,13 @@ namespace Manager
 
     public class AddressableMgr : Singleton<AddressableMgr>
     {
+        // 기본 어드레서블
         private readonly Dictionary<string, UnityEngine.Object> _loadedAssets = new Dictionary<string, UnityEngine.Object>();
         private readonly List<AssetData> _loadingAssets = new List<AssetData>();
         private readonly object _lockObj = new object();
+        public readonly Dictionary<string, SpriteAtlas> Atlas = new();
 
+        // 맵 어드레서블
         private readonly Dictionary<string, UnityEngine.Object> _mapAsset = new Dictionary<string, UnityEngine.Object>();
         private AsyncOperationHandle<IList<GameObject>> _mapHandle;
 
@@ -122,6 +126,10 @@ namespace Manager
 
                 _loadedAssets.Add(assetData.AssetName, handle.Result);
             }
+
+            // 아틀라스
+            if (Atlas.ContainsKey("Common") == false) Atlas.Add("Common", GetAsset<SpriteAtlas>("Common"));
+            if (Atlas.ContainsKey("Icon") == false) Atlas.Add("Icon", GetAsset<SpriteAtlas>("Icon"));
         }
 
         // 수동으로 추가한 에셋 가져오기
@@ -146,6 +154,17 @@ namespace Manager
 
             Debug.LogError($"GetAsset type mismatch - {name}, expected: {typeof(T).Name}, type: {asset.GetType().Name}");
             return null;
+        }
+
+        public Sprite GetAtlas(string atlas, string name)
+        {
+            if (Atlas.TryGetValue(atlas, out var a) == false)
+            {
+                Debug.LogError("Not Found Atlas : " + atlas);
+                return null;
+            }
+
+            return a.GetSprite(name);
         }
 
         // 수동 로드 에셋 메모리에서 해제

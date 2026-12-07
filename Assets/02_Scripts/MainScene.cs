@@ -22,6 +22,8 @@ public class MainScene : MonoBehaviour
 
         if (_player == null)
             MakeChara("Player");
+
+        UIMgr.Instance.OpenMainPanel();
     }
 
     private void MakeChara(string name)

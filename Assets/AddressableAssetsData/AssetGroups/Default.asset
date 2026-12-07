@@ -15,6 +15,18 @@ MonoBehaviour:
   m_GroupName: Default
   m_GUID: 0ec2c0a0196c24b4eaa6743924753216
   m_SerializeEntries:
+  - m_GUID: 4c71e6d0601bed243a07fa9c3900fd3d
+    m_Address: Icon
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - default
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e73bc5b340234e4b920f5119305ce78
+    m_Address: Common
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - default
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 71edabbe2978f4e42989d15b061f053b
     m_Address: Player
     m_ReadOnly: 0

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using UnityEngine.U2D;
 
 public class InitScene : MonoBehaviour
 {
@@ -31,6 +32,10 @@ public class InitScene : MonoBehaviour
     {
         Manager.AddressableMgr.Instance.AddLoadAssets("Player", typeof(GameObject));
         Manager.AddressableMgr.Instance.AddLoadAssets("Potal", typeof(TileBase));
+
+        // Atlas
+        Manager.AddressableMgr.Instance.AddLoadAssets("Common", typeof(SpriteAtlas));
+        Manager.AddressableMgr.Instance.AddLoadAssets("Icon", typeof(SpriteAtlas));
 
         // DB
         Manager.AddressableMgr.Instance.AddLoadAssets("Map_TB", typeof(TextAsset));

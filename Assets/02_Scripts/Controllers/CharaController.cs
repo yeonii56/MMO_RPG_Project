@@ -1,8 +1,5 @@
-using Manager;
 using Spine.Unity;
-using System;
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
 using static Define;
 
@@ -95,7 +92,7 @@ public class CharaController : MonoBehaviour
         return cell;
     }
 
-    public void OnDamaged(float damage)
+    public virtual void OnDamaged(float damage)
     {
         _hp -= damage;
 

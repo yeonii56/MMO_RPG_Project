@@ -1,18 +1,15 @@
 using Manager;
-using NUnit.Framework;
-using Spine;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using Unity.VisualScripting;
 using UnityEngine;
 using static Define;
 
 public class PlayerController : CharaController
 {
     [SerializeField] private Input.InputReader _input;
+
     private CharaSkill[] _skills;
-    List<CharaController> _targets = new();
+    private List<CharaController> _targets = new();
     private bool _isShowPopup = false;
     private Interact _curInteract = Interact.None;
 
@@ -41,7 +38,7 @@ public class PlayerController : CharaController
     public override void Init()
     {
         base.Init();
-
+        _hp = UserData.CharaInfo.HP;
         _skills = new CharaSkill[4];
 
         // 서버에서 가져온 정보 연결 필요 (임시 작업)
@@ -63,6 +60,14 @@ public class PlayerController : CharaController
 
         _charaSkill = _skills[index];
         return true;
+    }
+
+    public override void OnDamaged(float damage)
+    {
+        base.OnDamaged(damage);
+
+        // 서버에 데미지 전송하는걸로 변경 필요
+        UserData.CharaInfo.OnDamaged(damage);
     }
 
     protected override void UpdateController()

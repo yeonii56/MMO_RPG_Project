@@ -40,7 +40,7 @@ public class MonsterController : CharaController
     {
         MonsterData = data;
         _charaSkill = new CharaSkill(data.Skill);
-
+        // _hp = data.HP;
         _speed = 3f;
     }
 
