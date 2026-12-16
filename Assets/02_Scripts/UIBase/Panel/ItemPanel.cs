@@ -33,10 +33,10 @@ public class ItemPanel : MonoBehaviour, IPanel
     {
         int cnt = _itemInfoList.Count;
 
-        if (UserData.CharaInfo.MaxItemCnt < cnt)
+        if (UserData.CharaInfo.CharaStat.MaxItemCnt < cnt)
         {
             Debug.LogError("Item MaxCount error : " + _itemInfoList.Count);
-            cnt = UserData.CharaInfo.MaxItemCnt;
+            cnt = UserData.CharaInfo.CharaStat.MaxItemCnt;
         }
 
         _itemPortList = _itemExtraGroup.GetComponentsInChildren<ItemPortrait>().ToList();

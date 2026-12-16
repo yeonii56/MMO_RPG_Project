@@ -1,6 +1,5 @@
 using DG.Tweening;
 using Manager;
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +17,16 @@ public class CharaInfoPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _LvLabel;
     [SerializeField] private TextMeshProUGUI _NameLabel;
 
+    public void OnEnable()
+    {
+        UserData.CharaInfo.OnHpChanged += SetStats;
+    }
+
+    public void OnDisable()
+    {
+        UserData.CharaInfo.OnHpChanged -= SetStats;
+    }
+
     public void Init()
     {
         SetName();
@@ -25,7 +34,6 @@ public class CharaInfoPanel : MonoBehaviour
         SetStats();
         SetLv();
     }
-
     private void SetName()
     {
         _NameLabel.SetText($"{UserData.CharaInfo.Name}");
@@ -40,19 +48,19 @@ public class CharaInfoPanel : MonoBehaviour
     {
         float maxW = _BarRoot.rect.width;
 
-        _HpBar.DOSizeDelta(new Vector2(GetRatio(UserData.CharaInfo.HP, UserData.CharaInfo.CharaData.MaxHP) * maxW, _HpBar.rect.height), 0.2f);
-        _MpBar.DOSizeDelta(new Vector2(GetRatio(UserData.CharaInfo.MP, UserData.CharaInfo.CharaData.MaxMP) * maxW, _MpBar.rect.height), 0.2f);
-        _HpLabel.SetText($"{UserData.CharaInfo.HP}/{UserData.CharaInfo.CharaData.MaxHP}");
-        _MpLabel.SetText($"{UserData.CharaInfo.MP}/{UserData.CharaInfo.CharaData.MaxMP}");
+        _HpBar.DOSizeDelta(new Vector2(GetRatio(UserData.CharaInfo.CharaStat.HP, UserData.CharaInfo.CharaData.MaxHP) * maxW, _HpBar.rect.height), 0.2f);
+        _MpBar.DOSizeDelta(new Vector2(GetRatio(UserData.CharaInfo.CharaStat.MP, UserData.CharaInfo.CharaData.MaxMP) * maxW, _MpBar.rect.height), 0.2f);
+        _HpLabel.SetText($"{UserData.CharaInfo.CharaStat.HP}/{UserData.CharaInfo.CharaData.MaxHP}");
+        _MpLabel.SetText($"{UserData.CharaInfo.CharaStat.MP}/{UserData.CharaInfo.CharaData.MaxMP}");
     }
 
     private void SetLv()
     {
         float maxW = _BarRoot.rect.width;
 
-        _ExpBar.DOSizeDelta(new Vector2(GetRatio(UserData.CharaInfo.EXP, UserData.CharaInfo.CharaData.MaxEXP) * maxW, _ExpBar.rect.height), 0.2f);
-        _ExpLabel.SetText($"{UserData.CharaInfo.EXP}/{UserData.CharaInfo.CharaData.MaxEXP}");
-        _LvLabel.SetText($"Lv.{UserData.CharaInfo.LV}");
+        _ExpBar.DOSizeDelta(new Vector2(GetRatio(UserData.CharaInfo.CharaStat.EXP, UserData.CharaInfo.CharaData.MaxEXP) * maxW, _ExpBar.rect.height), 0.2f);
+        _ExpLabel.SetText($"{UserData.CharaInfo.CharaStat.EXP}/{UserData.CharaInfo.CharaData.MaxEXP}");
+        _LvLabel.SetText($"Lv.{UserData.CharaInfo.CharaStat.LV}");
     }
 
     private float GetRatio(float current, float max)

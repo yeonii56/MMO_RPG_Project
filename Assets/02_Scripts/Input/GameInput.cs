@@ -120,6 +120,15 @@ namespace Input
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
+                },
+                {
+                    ""name"": ""MoveAction2"",
+                    ""type"": ""Value"",
+                    ""id"": ""3d4cd14b-d26d-49e2-a052-c8fcc48fbf19"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
@@ -232,6 +241,61 @@ namespace Input
                     ""action"": ""SkillAction"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""2D Vector"",
+                    ""id"": ""3443f9a7-7afa-4536-86b1-ca8091b06fb9"",
+                    ""path"": ""2DVector"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveAction2"",
+                    ""isComposite"": true,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": ""up"",
+                    ""id"": ""e41031d3-e84c-4dfa-b195-5db5faec3a27"",
+                    ""path"": ""<AndroidJoystick>/stick/up"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveAction2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""down"",
+                    ""id"": ""e123c2e8-3073-4a4e-bd68-87c6e1bea35c"",
+                    ""path"": ""<AndroidJoystick>/stick/down"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveAction2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""left"",
+                    ""id"": ""ef8b0fb0-d4ee-48df-bc3a-035d83cb71a4"",
+                    ""path"": ""<AndroidJoystick>/stick/left"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveAction2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": ""right"",
+                    ""id"": ""0ff6c9b2-4894-4967-bb82-59956e37e6aa"",
+                    ""path"": ""<AndroidJoystick>/stick/right"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""MoveAction2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": true
                 }
             ]
         },
@@ -271,6 +335,7 @@ namespace Input
             m_GamePlay_MoveAction = m_GamePlay.FindAction("MoveAction", throwIfNotFound: true);
             m_GamePlay_InteractAction = m_GamePlay.FindAction("InteractAction", throwIfNotFound: true);
             m_GamePlay_SkillAction = m_GamePlay.FindAction("SkillAction", throwIfNotFound: true);
+            m_GamePlay_MoveAction2 = m_GamePlay.FindAction("MoveAction2", throwIfNotFound: true);
             // UI
             m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
             m_UI_Newaction = m_UI.FindAction("New action", throwIfNotFound: true);
@@ -358,6 +423,7 @@ namespace Input
         private readonly InputAction m_GamePlay_MoveAction;
         private readonly InputAction m_GamePlay_InteractAction;
         private readonly InputAction m_GamePlay_SkillAction;
+        private readonly InputAction m_GamePlay_MoveAction2;
         /// <summary>
         /// Provides access to input actions defined in input action map "GamePlay".
         /// </summary>
@@ -381,6 +447,10 @@ namespace Input
             /// Provides access to the underlying input action "GamePlay/SkillAction".
             /// </summary>
             public InputAction @SkillAction => m_Wrapper.m_GamePlay_SkillAction;
+            /// <summary>
+            /// Provides access to the underlying input action "GamePlay/MoveAction2".
+            /// </summary>
+            public InputAction @MoveAction2 => m_Wrapper.m_GamePlay_MoveAction2;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -416,6 +486,9 @@ namespace Input
                 @SkillAction.started += instance.OnSkillAction;
                 @SkillAction.performed += instance.OnSkillAction;
                 @SkillAction.canceled += instance.OnSkillAction;
+                @MoveAction2.started += instance.OnMoveAction2;
+                @MoveAction2.performed += instance.OnMoveAction2;
+                @MoveAction2.canceled += instance.OnMoveAction2;
             }
 
             /// <summary>
@@ -436,6 +509,9 @@ namespace Input
                 @SkillAction.started -= instance.OnSkillAction;
                 @SkillAction.performed -= instance.OnSkillAction;
                 @SkillAction.canceled -= instance.OnSkillAction;
+                @MoveAction2.started -= instance.OnMoveAction2;
+                @MoveAction2.performed -= instance.OnMoveAction2;
+                @MoveAction2.canceled -= instance.OnMoveAction2;
             }
 
             /// <summary>
@@ -593,6 +669,13 @@ namespace Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnSkillAction(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "MoveAction2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnMoveAction2(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.

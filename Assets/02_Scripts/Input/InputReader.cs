@@ -54,5 +54,11 @@ namespace Input
         {
             throw new System.NotImplementedException();
         }
+
+        public void OnMoveAction2(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+                OnMove?.Invoke(context.ReadValue<Vector2>());
+        }
     }
 }

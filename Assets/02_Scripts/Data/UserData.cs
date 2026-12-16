@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 public class UserData
 {
-    public static CharaInfo CharaInfo;
+    public static readonly CharaInfo CharaInfo = new();
     public static Dictionary<int, ItemInfo> ItemList;
     public static ItemInfo[] EquipItemList = new ItemInfo[5]; // 장착중인 아이템
 
     public static void UpDateCharaInfo(CharaInfo info)
     {
-        CharaInfo = info;
+        CharaInfo.Set(info);
     }
 
     public static void updateItemInfoList(List<ItemInfo> infoList)

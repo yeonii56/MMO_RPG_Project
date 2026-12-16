@@ -92,10 +92,8 @@ public class CharaController : MonoBehaviour
         return cell;
     }
 
-    public virtual void OnDamaged(float damage)
+    public virtual void Damaged(float damage)
     {
-        _hp -= damage;
-
         // 죽음
         if (_hp <= 0)
         {
@@ -103,6 +101,7 @@ public class CharaController : MonoBehaviour
             return;
         }
 
+        // 데미지 컬러 효과
         if (_skeleton != null)
         {
             if (_coDamaged == null)
@@ -119,6 +118,11 @@ public class CharaController : MonoBehaviour
 
         transform.position = Manager.SceneMgr.Instance.GetCelltoWorld(CellPos);
         _skeleton = GetComponentInChildren<SkeletonMecanim>();
+    }
+
+    protected virtual void Bind()
+    {
+
     }
 
     protected virtual void UpdateController()

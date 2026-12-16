@@ -34,6 +34,7 @@ public class MonsterData
     public int MapIdx { get; init; }
     public int Count { get; init; }
     public int Skill { get; init; }
+    public float HP { get; init; }
 }
 
 public class SkillData

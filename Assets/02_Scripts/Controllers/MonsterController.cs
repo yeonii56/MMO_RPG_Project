@@ -2,6 +2,7 @@ using Manager;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using UnityEngine;
 using static Define;
 
@@ -39,8 +40,18 @@ public class MonsterController : CharaController
     public void Init(MonsterData data)
     {
         MonsterData = data;
-        _charaSkill = new CharaSkill(data.Skill);
-        // _hp = data.HP;
+        Bind();
+    }
+
+    public override void Damaged(float damage)
+    {
+        base.Damaged(damage);
+    }
+
+    protected override void Bind()
+    {
+        _charaSkill = new CharaSkill(MonsterData.Skill);
+        _hp = MonsterData.HP;
         _speed = 3f;
     }
 
@@ -177,7 +188,7 @@ public class MonsterController : CharaController
         // 공격모션 후 타겟이 안에 있으면 데미지
         if (SkillTargetIsNull() == false)
         {
-            _target.OnDamaged(_charaSkill.SkillData.Damage);
+            _target.Damaged(_charaSkill.SkillData.Damage);
         }
 
         if (State == CharaState.Attack)

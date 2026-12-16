@@ -13,14 +13,14 @@ namespace Manager
     {
         public MapData CurMap;
         public Vector3Int SpwanPos;
+        public bool _isChangeMap { get; private set; } = false;
+        public bool _isLoading { get; private set; } = false;
+        public Grid CurGrid { get { return _grid; } }
 
         private AStar _aStar = new();
         private Dictionary<int, MapData> _mapData = new();
         private Grid _grid;
         private GameObject _map;
-        public bool _isChangeMap { get; private set; } = false;
-        public bool _isLoading { get; private set; } = false;
-        public Grid CurGrid { get { return _grid; } }
        
         // 씬 로드
         public async Task LoadScene(string sceneName, int mapId = 0)

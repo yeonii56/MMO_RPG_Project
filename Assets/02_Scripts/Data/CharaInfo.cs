@@ -1,11 +1,36 @@
-using UnityEngine;
+using System;
 
 namespace Data
 {
-    public class CharaInfo : MonoBehaviour
+    public class CharaInfo
     {
         public CharaData CharaData { get; private set; } = new();
+        public CharaStat CharaStat { get; private set; } = new();
         public string Name { get; private set; } = "연지렁이";
+        public event Action OnHpChanged;
+
+        public void Set(CharaInfo info)
+        {
+            CharaData = info.CharaData;
+            CharaStat = info.CharaStat;
+            Name = info.Name;
+            OnHpChanged?.Invoke();
+        }
+
+        public void Reset()
+        {
+            CharaStat = new CharaStat();
+        }
+
+        public void OnDamaged(float damage)
+        {
+            CharaStat.OnDamaged(damage);
+            OnHpChanged();
+        }
+    }
+
+    public class CharaStat
+    {
         public float HP { get; private set; } = 100f;
         public float MP { get; private set; } = 100f;
         public float EXP { get; private set; } = 0f;
@@ -17,7 +42,6 @@ namespace Data
         {
             HP -= damage;
         }
-        
     }
 
     // DbMgr 로 옮기기
@@ -26,6 +50,6 @@ namespace Data
         public string Icon { get; private set; } = "PlayerIcon";
         public float MaxHP { get; private set; } = 100f;
         public float MaxMP { get; private set; } = 100f;
-        public float MaxEXP { get; private set; } = 100f;        
+        public float MaxEXP { get; private set; } = 100f;
     }
 }

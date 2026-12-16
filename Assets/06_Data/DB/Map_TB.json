@@ -71,7 +71,8 @@
       "PosY": 4,
       "MapIdx": 201,
       "Count": 2,
-      "Skill": 10101
+      "Skill": 10101,
+      "HP": 100
     },
     "20102": {
       "Idx": 20102,
@@ -80,7 +81,8 @@
       "PosY": 8,
       "MapIdx": 201,
       "Count": 1,
-      "Skill": 10202
+      "Skill": 10202,
+      "HP": 150
     },
     "20201": {
       "Idx": 20201,
@@ -89,7 +91,8 @@
       "PosY": 2,
       "MapIdx": 202,
       "Count": 2,
-      "Skill": 0
+      "Skill": 0,
+      "HP": 0
     },
     "30101": {
       "Idx": 30101,
@@ -98,7 +101,8 @@
       "PosY": 5,
       "MapIdx": 301,
       "Count": 1,
-      "Skill": 0
+      "Skill": 0,
+      "HP": 0
     }
   },
   "Skill": {

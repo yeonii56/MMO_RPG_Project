@@ -38,10 +38,10 @@ public class PlayerController : CharaController
     public override void Init()
     {
         base.Init();
-        _hp = UserData.CharaInfo.HP;
-        _skills = new CharaSkill[4];
+        Bind();
 
         // 서버에서 가져온 정보 연결 필요 (임시 작업)
+        _skills = new CharaSkill[4];
         SetSkill(new int[]{ 10102, 0, 0, 10201 }); 
     }
 
@@ -62,12 +62,18 @@ public class PlayerController : CharaController
         return true;
     }
 
-    public override void OnDamaged(float damage)
+    public override void Damaged(float damage)
     {
-        base.OnDamaged(damage);
-
         // 서버에 데미지 전송하는걸로 변경 필요
         UserData.CharaInfo.OnDamaged(damage);
+        Bind();
+
+        base.Damaged(damage);
+    }
+
+    protected override void Bind()
+    {
+        _hp = UserData.CharaInfo.CharaStat.HP;
     }
 
     protected override void UpdateController()
@@ -76,9 +82,11 @@ public class PlayerController : CharaController
         {
             case CharaState.Idle:
                 GetDirInput(_input.input.GamePlay.MoveAction.ReadValue<Vector2>());
+                GetDirInput(_input.input.GamePlay.MoveAction2.ReadValue<Vector2>());
                 break;
             case CharaState.Move:
                 GetDirInput(_input.input.GamePlay.MoveAction.ReadValue<Vector2>());
+                GetDirInput(_input.input.GamePlay.MoveAction2.ReadValue<Vector2>());
                 break;
             case CharaState.Interact:
                 break;
@@ -226,7 +234,7 @@ public class PlayerController : CharaController
 
         foreach (CharaController target in _targets)
         {
-            target.OnDamaged(_charaSkill.SkillData.Damage);
+            target.Damaged(_charaSkill.SkillData.Damage);
         }
 
         if (State == CharaState.Attack)
@@ -238,8 +246,10 @@ public class PlayerController : CharaController
     {
         yield return base.CoDead();
 
-        SceneMgr.Instance.SpwanPos = Vector3Int.zero;
+        SceneMgr.Instance.SpwanPos = Vector3Int.zero;        
         SceneMgr.Instance.LoadMap(101);
+
+        UserData.CharaInfo.Reset();
     }
 
     // 상호작용 체크 (일단 사용X)
